@@ -1,0 +1,16 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>عينة صوت رفيق</title>
+<style>body{margin:0;padding:20px;background:#070b18;color:#eef;font-family:sans-serif;text-align:center}input,button{width:100%;box-sizing:border-box;padding:14px;margin:6px 0;border:0;border-radius:16px;font:inherit}button{background:#5ee7ff;color:#04101f;font-weight:bold}#m{min-height:3em}</style>
+<h2>اسمع صوت رفيق الطفل</h2>
+<input id="k" type="password" dir="ltr" placeholder="مفتاح Gemini">
+<input id="t" value="أهلا يا صاحبي! أنا رفيق، تيجي نلعب سوا؟">
+<div id="b"></div><p id="m">دوس على أي صوت</p>
+<script>
+let ac,src,busy=false;try{k.value=localStorage.gk||''}catch(e){}
+async function play(voice){if(busy)return;const key=k.value.trim();if(!key)return m.textContent='الصق المفتاح الأول';busy=true;ac=ac||new AudioContext;ac.resume();try{src&&src.stop()}catch(e){}m.textContent='بجهز الصوت...';
+try{let r;for(const model of ['gemini-3.1-flash-tts-preview','gemini-2.5-flash-preview-tts']){r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent',{method:'POST',headers:{'x-goog-api-key':key,'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:'قول الجملة دي بالعامية المصرية، بصوت طفل صغير كيوت ومبسوط، طبيعي وواضح: '+t.value}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:voice}}}}})});if(r.status!=404)break}
+const d=await r.json();if(!r.ok)throw new Error(r.status+': '+(d.error?.message||''));
+const raw=atob(d.candidates[0].content.parts[0].inlineData.data),n=raw.length>>1,buf=ac.createBuffer(1,n,24000),ch=buf.getChannelData(0);
+for(let i=0;i<n;i++){const v=raw.charCodeAt(2*i)|raw.charCodeAt(2*i+1)<<8;ch[i]=(v>32767?v-65536:v)/32768}
+src=ac.createBufferSource();src.buffer=buf;src.connect(ac.destination);src.start();m.textContent='ده صوت رقم '+(V.indexOf(voice)+1)}catch(e){m.textContent='مشكلة: '+e.message}busy=false}
+const V=['Leda','Puck','Zephyr','Kore'];V.forEach((v,i)=>{const x=document.createElement('button');x.textContent='▶ صوت '+(i+1)+(i?'':' (الحالي)');x.onclick=()=>play(v);b.append(x)});
+</script></html>
