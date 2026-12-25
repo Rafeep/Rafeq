@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>ربط رفيق</title><meta name="theme-color" content="#0b2a33">
+<style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 50% 0,#1b6274,#0b2a33 40%,#071317 75%);color:#eefbff;font-family:system-ui,sans-serif;text-align:center}
+main{width:100%;max-width:380px;background:#ffffff10;border:1px solid #ffffff22;border-radius:28px;padding:28px 20px}.ic{font-size:72px;animation:f 2s ease-in-out infinite alternate}@keyframes f{to{translate:0 -10px}}
+h1{margin:10px 0}input,button,a.btn{width:100%;font:inherit;border-radius:16px;padding:14px;margin-top:12px}input{background:#0d242c;border:1px solid #ffffff22;color:#fff;text-align:center}button,a.btn{display:block;background:#5ee7ff;color:#04222b;border:0;font-weight:bold;text-decoration:none}[hidden]{display:none!important}</style></head>
+<body><main><div class="ic">🤖</div><h1 id="t">ربط رفيق</h1><p id="m">لحظة...</p><input id="gk" type="password" autocomplete="off" placeholder="مفتاح الذكاء (اختياري)" hidden><button id="go" hidden>اربط رفيق 🔗</button><a class="btn" id="open" href="control.html" hidden>افتح تطبيق التحكم</a></main>
+<script>(()=>{
+const DB='https://rafeeq-46f65-default-rtdb.europe-west1.firebasedatabase.app',ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const derive=async c=>'rf'+[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('rafeeq-pair:'+c)))].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,40);
+const at=(k,n)=>DB+'/rafeeq/'+k+'/'+n+'.json';
+const call=async(u,o)=>{const r=await fetch(u,o);if(!r.ok)throw new Error(r.status);return r.json()};
+const nice=c=>c.slice(0,4)+'-'+c.slice(4);
+
+const $=i=>document.getElementById(i),msg=t=>$('m').textContent=t;
+const code=(new URLSearchParams(location.hash.slice(1)).get('c')||'').toUpperCase();history.replaceState(null,'',location.pathname);
+if(!/^[A-Z0-9]{8}$/.test(code))return msg('افتح الصفحة دي عن طريق تصوير المربع اللي على شاشة رفيق');
+let key;(async()=>{try{key=await derive(code);const w=await call(at(key,'waiting'));if(!w)return msg('رفيق مش مستني بالكود ده. افتحه على النت وصوّر تاني');
+msg('هتربط الموبايل ده برفيق اللي عليه الكود '+nice(code));$('gk').hidden=!w.needKey;$('go').hidden=false}catch(e){msg('مقدرتش أوصل، اتأكد من النت وصوّر تاني')}})();
+$('go').onclick=async()=>{$('go').disabled=true;msg('بربط...');try{const gk=$('gk').value.trim(),done=await call(at(key,'paired'));
+if(!done?.ok||gk)await call(at(key,'paired'),{method:'PUT',body:JSON.stringify({n:Date.now(),...(gk?{gk}:{})})});
+try{localStorage.cdb=DB;localStorage.ck=key;localStorage.cpair=code}catch(e){return msg('المتصفح مش راضي يحفظ، افتح اللينك بكروم')}
+$('t').textContent='اتربطوا ✅';msg('مش هتحتاج تربط تاني');$('gk').hidden=$('go').hidden=true;$('open').hidden=false}catch(e){msg('مقدرتش أربط، جرب تاني');$('go').disabled=false}};
+})()</script></body></html>
